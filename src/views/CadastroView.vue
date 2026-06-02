@@ -1,34 +1,78 @@
 <template>
-    <!-- TODO [CRITÉRIO 11 e 12]:
-      Monte o formulário de cadastro com os campos:
-        - clienteNome (text)
-        - servico (text)
-        - data (date)
-        - hora (time)
-        - barbeiro (text)
-      Use v-model em cada campo para fazer o binding com os dados reativos.
-      O botão de envio deve chamar a função "cadastrarAgendamento"
-      https://getbootstrap.com/docs/5.3/forms/overview/#overview
-      https://vuejs.org/guide/essentials/forms.html#basic-usage
-    -->
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h2 class="mb-4">Novo Agendamento</h2>
+
+        <div class="mb-3">
+          <div class="mb-3">
+          <label class="form-label">Nome do Cliente</label>
+          <input class="form-control" rows="3" v-model="form.clienteNome" required></input>
+        </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Descrição do serviço</label>
+          <textarea class="form-control" rows="3" v-model="form.servico" required></textarea>
+        </div>
+
+
+        <div class="mb-4">
+          <label class="form-label">Data e Hora </label>
+          <input type="date" class="form-control" v-model="form.data" required/>
+          <input type="time" class="form-control" v-model="form.hora" required/>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Barbeiro</label>
+          <input class="form-control" rows="3" v-model="form.barbeiro" required></input>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" v-model="form.status" required>
+            <option value="" disabled>Selecione o status</option>
+            <option>confirmado</option>
+            <option>pendente</option>
+            <option>cancelado</option>
+          </select>
+        </div>
+
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-dark" @click="cadastrarAgendamento">Salvar</button>
+          <RouterLink to="/" class="btn btn-outline-secondary">
+            Cancelar
+          </RouterLink>
+        </div>
+
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 
-// Importar criarAgendamento do agendamentoService
-// TODO [CRITÉRIO 3 e 11]:
-// Crie um objeto reativo (ref) com os campos do formulário de cadastro
 
 
+import Agendamento from '@/interfaces/Agendamento';
+import router from '@/router';
+import { criarAgendamento } from '@/services/agendamentoService';
+import { ref } from 'vue';
 
-// TODO [CRITÉRIO 10]:
-// Implemente a função "cadastrarAgendamento".
-// Ela deve:
-// 1. Chamar criarAgendamento() passando os dados do formulário
-// 2. Adicionar o agendamento retornado pela API à lista local
-// 3. Limpar os campos do formulário após o envio
-// 4. Redirecionar para a lista de agendamentos
+
+const form = ref({} as Agendamento)
+
+
 async function cadastrarAgendamento() {
-  // Implemente aqui
+    const salvar = await criarAgendamento({
+      clienteNome: form.value.clienteNome,
+      servico: form.value.servico,
+      data: form.value.data,
+      hora: form.value.hora,
+      barbeiro: form.value.barbeiro,
+      status: form.value.status
+    })
+    form.value = {} as Agendamento
+    router.push('/')
+
 }
 </script>

@@ -1,36 +1,56 @@
 <template>
   <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Detalhes do Agendamento #{{ agendamento.id }}</h2>
+      <RouterLink to="/" class="btn btn-outline-secondary">
+        Voltar
+      </RouterLink>
+    </div>
 
-    <!-- TODO [CRITÉRIO 4]:
-      Use v-if para exibir as informações do agendamento apenas quando ele
-      tiver sido carregado (ou seja, quando a variável não for null).
-      Exiba todos os campos: clienteNome, servico, data, hora, barbeiro e status.
-      Adicione um botão "Voltar" que leva de volta para a rota '/'.
-    -->
-
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-dark text-white">
+            📋 Dados do agendamento
+          </div>
+          <div class="card-body">
+            <p>Nome do Cliente: {{ agendamento.clienteNome }}</p>
+            <p>Serviço: {{ agendamento.servico }}</p>
+            <p>
+              Data e Horário: {{ agendamento.data }} - {{ agendamento.hora }}
+            </p>
+            <p>Barbeiro: {{ agendamento.barbeiro }}</p>
+            <p class="d-flex align-items-center gap-2">
+              Status:
+              <StatusBadge :status="agendamento.status" />
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import type Agendamento from '../interfaces/Agendamento'
-import { buscarAgendamentoPorId } from '../services/agendamentoService'
+import { ref, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import type Agendamento from "../interfaces/Agendamento";
+import { buscarAgendamentoPorId } from "../services/agendamentoService";
+import StatusBadge from "@/components/StatusBadge.vue";
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-// TODO [CRITÉRIO 3]:
-// Crie uma variável reativa (ref) para armazenar o agendamento carregado.
-// O tipo deve ser "Agendamento"
+const agendamento = ref({} as Agendamento);
 
-// TODO [CRITÉRIO 3, 7 e 9]:
-// Use onMounted para buscar o agendamento pelo ID da rota.
-// O ID está disponível em: route.params.id
-// Lembre-se de converter o ID para number (as number) antes de usar.
+
 async function buscarAgendamento() {
-  
+  const id = route.params.id as string;
+
+  const resAgendamento = await buscarAgendamentoPorId(id);
+  agendamento.value = resAgendamento;
 }
 
-onMounted(buscarAgendamento)
+onMounted(buscarAgendamento);
 </script>
